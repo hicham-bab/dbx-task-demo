@@ -1,0 +1,63 @@
+{
+  "name": "dbx-task-demo — dbt Build",
+  "description": "Native Databricks dbt task running dbt Core. Used to demonstrate the lineage and test-visibility gaps vs dbt Cloud Explorer.",
+  "tasks": [
+    {
+      "task_key": "dbt_build",
+      "description": "Run dbt build (models + tests) using the native Databricks dbt task.",
+      "dbt_task": {
+        "project_directory": "/",
+        "commands": [
+          "dbt deps",
+          "dbt build --target prod"
+        ],
+        "source": "GIT",
+        "dbt_core_compute": "serverless"
+      },
+      "git_source": {
+        "git_url": "https://github.com/<your-org>/dbx-task-demo",
+        "git_provider": "gitHub",
+        "git_branch": "main"
+      },
+      "libraries": [
+        {
+          "pypi": {
+            "package": "dbt-databricks>=1.8.0,<2.0.0"
+          }
+        }
+      ],
+      "environment_key": "dbt_env"
+    }
+  ],
+  "job_clusters": [],
+  "environments": [
+    {
+      "environment_key": "dbt_env",
+      "spec": {
+        "client": "2",
+        "dependencies": [
+          "dbt-databricks>=1.8.0,<2.0.0"
+        ]
+      }
+    }
+  ],
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "parameters": [
+    {
+      "name": "DBT_DATABRICKS_HOST",
+      "default": ""
+    },
+    {
+      "name": "DBT_DATABRICKS_HTTP_PATH",
+      "default": ""
+    },
+    {
+      "name": "DBT_DATABRICKS_TOKEN",
+      "default": "{{secrets/dbt-demo/databricks-token}}"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+models:
+  - name: fct_orders
+    description: "One row per order. Joins orders to successful payments and order items."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Foreign key to dim_customers."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: amount_paid
+        description: "Amount paid for this order (null if no successful payment)."
+      - name: has_payment
+        description: "True if a successful payment record exists for this order."
+
+  - name: dim_customers
+    description: "One row per customer. Aggregates lifetime value and order history."
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_segment
+        description: "Value tier: high_value (>=500), mid_value (100-499), low_value (<100)."
+        data_tests:
+          - accepted_values:
+              values: ["high_value", "mid_value", "low_value"]
+      - name: total_lifetime_value
+        description: "Sum of all successful payment amounts for this customer."
